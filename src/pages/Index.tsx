@@ -1,39 +1,65 @@
-import { ThemeProvider } from "@/components/ThemeProvider"
-import { MinimalHero } from "@/components/MinimalHero"
-import { ModernNavbar } from "@/components/ModernNavbar"
-import { CleanAbout } from "@/components/CleanAbout"
-import { TechStack } from "@/components/TechStack"
-import { ExperienceTimeline } from "@/components/ExperienceTimeline"
-import { BentoGridProjects } from "@/components/BentoGridProjects"
-import { Testimonials } from "@/components/Testimonials"
-import { MinimalContact } from "@/components/MinimalContact"
-import { Footer } from "@/components/Footer"
-import { LoadingScreen } from "@/components/LoadingScreen"
-import { useState } from "react"
+import { useState } from "react";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { Preloader } from "@/components/Preloader";
+import { ThreeStage } from "@/components/ThreeStage";
+import { Navbar } from "@/components/Navbar";
+import { HeroSection } from "@/components/HeroSection";
+import { ProjectsSection } from "@/components/ProjectsSection";
+import { ArchitectureSection } from "@/components/ArchitectureSection";
+import { TechStackSection } from "@/components/TechStackSection";
+import { ExperienceSection } from "@/components/ExperienceSection";
+import { ContactSection } from "@/components/ContactSection";
+import { FooterSection } from "@/components/FooterSection";
+import { ResumeModal } from "@/components/ResumeModal";
+import { useSmoothScroll } from "@/hooks/useSmoothScroll";
+import { PROJECTS } from "@/data/portfolio";
 
 const Index = () => {
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const { scrollTo } = useSmoothScroll(isLoaded);
+
+  const liveCount = PROJECTS.filter((p) => p.isLive).length;
 
   return (
     <ThemeProvider defaultTheme="dark" storageKey="portfolio-theme">
-      {isLoading && <LoadingScreen onLoadingComplete={() => setIsLoading(false)} />}
-      
-      <div className={`min-h-screen bg-background text-foreground relative overflow-x-hidden selection:bg-primary/20 selection:text-primary transition-opacity duration-700 ${isLoading ? 'opacity-0' : 'opacity-100'}`}>
-        <ModernNavbar />
-        
-        {/* Main content */}
+      {!isLoaded && <Preloader onComplete={() => setIsLoaded(true)} />}
+
+      <ThreeStage />
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[1] bg-subtle-grid opacity-35 dark:opacity-40"
+      />
+
+      <div
+        className={`relative min-h-screen text-foreground transition-opacity duration-500 ${
+          isLoaded ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        <Navbar
+          onNavigate={scrollTo}
+          onOpenResume={() => setResumeOpen(true)}
+          liveCount={liveCount}
+        />
+
         <main>
-          <MinimalHero />
-          <CleanAbout />
-          <TechStack />
-          <ExperienceTimeline />
-          <BentoGridProjects />
-          <Testimonials />
-          <MinimalContact />
+          <HeroSection
+            ready={isLoaded}
+            onNavigate={scrollTo}
+            onOpenResume={() => setResumeOpen(true)}
+          />
+          <ProjectsSection />
+          <ArchitectureSection />
+          <TechStackSection />
+          <ExperienceSection />
+          <ContactSection />
         </main>
-        
-        <Footer />
+
+        <FooterSection onNavigate={scrollTo} />
       </div>
+
+      <ResumeModal open={resumeOpen} onOpenChange={setResumeOpen} />
     </ThemeProvider>
   );
 };
