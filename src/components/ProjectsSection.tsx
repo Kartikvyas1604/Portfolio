@@ -321,7 +321,10 @@ export function ProjectsSection() {
           if (!open) setSelectedProject(null);
         }}
       >
-        <DialogContent className="max-w-xl border-border bg-card text-foreground">
+        <DialogContent
+          data-lenis-prevent
+          className="max-h-[85vh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain border-border bg-card text-foreground"
+        >
           {selectedProject && (
             <>
               <DialogHeader>

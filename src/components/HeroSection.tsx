@@ -173,6 +173,13 @@ export function HeroSection({
               résumé brief
             </button>
             <a
+              href={PROFILE.resumeDownloadUrl}
+              download="Kartik_Vyas_Resume.pdf"
+              className="text-muted-foreground dotted-link"
+            >
+              download pdf
+            </a>
+            <a
               href={PROFILE.github}
               target="_blank"
               rel="noopener noreferrer"

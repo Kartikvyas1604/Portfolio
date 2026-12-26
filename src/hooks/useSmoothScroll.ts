@@ -6,8 +6,17 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function useSmoothScroll(enabled: boolean) {
+export function useSmoothScroll(enabled: boolean, paused = false) {
   const lenisRef = useRef<Lenis | null>(null);
+
+  useEffect(() => {
+    if (!lenisRef.current) return;
+    if (paused) {
+      lenisRef.current.stop();
+    } else {
+      lenisRef.current.start();
+    }
+  }, [paused]);
 
   useEffect(() => {
     if (!enabled || prefersReducedMotion()) {

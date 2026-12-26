@@ -19,8 +19,11 @@ export function ResumeModal({ open, onOpenChange }: ResumeModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[88vh] max-w-3xl overflow-y-auto border-border bg-card text-foreground">
-        <DialogHeader className="border-b border-border pb-4">
+      <DialogContent
+        data-lenis-prevent
+        className="flex max-h-[85vh] w-[calc(100%-2rem)] max-w-3xl flex-col gap-0 overflow-hidden border-border bg-card p-0 text-foreground"
+      >
+        <DialogHeader className="shrink-0 border-b border-border px-6 py-5 pr-12 text-left">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <DialogTitle className="font-display text-2xl font-bold">
@@ -53,20 +56,39 @@ export function ResumeModal({ open, onOpenChange }: ResumeModalProps) {
               </div>
             </div>
 
-            <Button size="sm" className="shrink-0 gap-1.5 rounded-full" asChild>
-              <a
-                href={PROFILE.resumeDownloadUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+            <div className="flex shrink-0 items-center gap-2">
+              <Button size="sm" className="gap-1.5 rounded-full" asChild>
+                <a
+                  href={PROFILE.resumeDownloadUrl}
+                  download="Kartik_Vyas_Resume.pdf"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Download PDF
+                </a>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1 rounded-full"
+                asChild
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Download PDF
-              </a>
-            </Button>
+                <a
+                  href={PROFILE.resumeDownloadUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </Button>
+            </div>
           </div>
         </DialogHeader>
 
-        <div className="space-y-6 py-2 text-sm">
+        <div
+          data-lenis-prevent
+          className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-6 py-5 text-sm"
+        >
           <div>
             <h4 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
               Summary

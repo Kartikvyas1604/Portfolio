@@ -15,7 +15,7 @@ import { useSmoothScroll } from "@/hooks/useSmoothScroll";
 const Index = () => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
-  const { scrollTo } = useSmoothScroll(isLoaded);
+  const { scrollTo } = useSmoothScroll(isLoaded, resumeOpen);
 
   return (
     <ThemeProvider defaultTheme="dark" storageKey="portfolio-theme">

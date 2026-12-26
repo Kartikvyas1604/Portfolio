@@ -46,8 +46,7 @@ export const PROFILE = {
   github: "https://github.com/Kartikvyas1604",
   linkedin: "https://www.linkedin.com/in/kartik-vyas-7183b8238",
   x: "https://x.com/0xKartikvyas",
-  resumeDownloadUrl:
-    "https://drive.google.com/uc?export=download&id=1fiJEIgaxR-oRDYSiFS20vcCvkfvfQL5l",
+  resumeDownloadUrl: "/Kartik_Vyas_Resume.pdf",
   tldr: [
     "building web, blockchain & AI-agent infrastructure for 3+ years",
     "shipped 35+ projects across TypeScript, Rust, Solidity, React & Python",
