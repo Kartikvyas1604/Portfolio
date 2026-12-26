@@ -1,4 +1,5 @@
-import { ArrowUpRight, Download, Github, Mail, Phone } from "lucide-react";
+import { useState } from "react";
+import { ArrowUpRight, Check, Download, Github, Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -8,6 +9,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EXPERIENCE_TIMELINE, PROFILE, PROJECTS, SKILL_GROUPS } from "@/data/portfolio";
+import { downloadResumePdf } from "@/lib/resume";
+import { useToast } from "@/hooks/use-toast";
 
 interface ResumeModalProps {
   open: boolean;
@@ -16,6 +19,23 @@ interface ResumeModalProps {
 
 export function ResumeModal({ open, onOpenChange }: ResumeModalProps) {
   const liveProjects = PROJECTS.filter((p) => Boolean(p.liveUrl));
+  const [downloaded, setDownloaded] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const { toast } = useToast();
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    const ok = await downloadResumePdf();
+    setDownloading(false);
+    if (ok) {
+      setDownloaded(true);
+      toast({
+        title: "Resume downloaded",
+        description: "Saved Kartik_Vyas_Resume.pdf",
+      });
+      setTimeout(() => setDownloaded(false), 2000);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -57,14 +77,24 @@ export function ResumeModal({ open, onOpenChange }: ResumeModalProps) {
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
-              <Button size="sm" className="gap-1.5 rounded-full" asChild>
-                <a
-                  href={PROFILE.resumeDownloadUrl}
-                  download="Kartik_Vyas_Resume.pdf"
-                >
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  Download PDF
-                </a>
+              <Button
+                type="button"
+                size="sm"
+                disabled={downloading}
+                onClick={handleDownload}
+                className="gap-1.5 rounded-full"
+              >
+                {downloaded ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    Downloaded
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    {downloading ? "Downloading..." : "Download PDF"}
+                  </>
+                )}
               </Button>
               <Button
                 variant="outline"

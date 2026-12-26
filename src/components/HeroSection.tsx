@@ -1,9 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { animate, svg } from "animejs";
 import { ArrowDownRight } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { prefersReducedMotion } from "@/lib/motion";
+import { downloadResumePdf } from "@/lib/resume";
+import { useToast } from "@/hooks/use-toast";
 import { ThreeBanner } from "@/components/ThreeBanner";
 import { useTheme } from "@/components/ThemeProvider";
 import portraitImg from "@/assets/real.jpg";
@@ -20,6 +22,8 @@ export function HeroSection({
   onOpenResume,
 }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement>(null);
+  const [downloading, setDownloading] = useState(false);
+  const { toast } = useToast();
   const { theme, setTheme } = useTheme();
   const isDark =
     theme === "dark" ||
@@ -172,13 +176,24 @@ export function HeroSection({
             >
               résumé brief
             </button>
-            <a
-              href={PROFILE.resumeDownloadUrl}
-              download="Kartik_Vyas_Resume.pdf"
-              className="text-muted-foreground dotted-link"
+            <button
+              type="button"
+              disabled={downloading}
+              onClick={async () => {
+                setDownloading(true);
+                const ok = await downloadResumePdf();
+                setDownloading(false);
+                if (ok) {
+                  toast({
+                    title: "Resume downloaded",
+                    description: "Saved Kartik_Vyas_Resume.pdf",
+                  });
+                }
+              }}
+              className="text-muted-foreground dotted-link cursor-pointer disabled:opacity-50"
             >
-              download pdf
-            </a>
+              {downloading ? "downloading..." : "download pdf"}
+            </button>
             <a
               href={PROFILE.github}
               target="_blank"
