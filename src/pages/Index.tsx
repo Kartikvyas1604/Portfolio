@@ -12,14 +12,11 @@ import { ContactSection } from "@/components/ContactSection";
 import { FooterSection } from "@/components/FooterSection";
 import { ResumeModal } from "@/components/ResumeModal";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
-import { PROJECTS } from "@/data/portfolio";
 
 const Index = () => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
   const { scrollTo } = useSmoothScroll(isLoaded);
-
-  const liveCount = PROJECTS.filter((p) => p.isLive).length;
 
   return (
     <ThemeProvider defaultTheme="dark" storageKey="portfolio-theme">
@@ -40,7 +37,6 @@ const Index = () => {
         <Navbar
           onNavigate={scrollTo}
           onOpenResume={() => setResumeOpen(true)}
-          liveCount={liveCount}
         />
 
         <main>

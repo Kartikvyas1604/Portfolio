@@ -59,7 +59,7 @@ export const PROFILE = {
   stats: [
     { label: "Shipped Builds", value: 35, suffix: "+" },
     { label: "Hackathon Wins", value: 10, suffix: "+" },
-    { label: "Live Systems", value: 12, suffix: "" },
+    { label: "Years Building", value: 3, suffix: "+" },
     { label: "Ackee Solana", value: 13, suffix: "%", prefix: "Top " },
   ],
 } as const;

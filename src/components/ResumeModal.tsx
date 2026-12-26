@@ -78,7 +78,7 @@ export function ResumeModal({ open, onOpenChange }: ResumeModalProps) {
 
           <div>
             <h4 className="mb-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">
-              Live Working Projects ({liveProjects.length} Verified Deployments)
+              Selected Live Projects
             </h4>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {liveProjects.map((p) => (

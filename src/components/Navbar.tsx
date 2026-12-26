@@ -6,7 +6,6 @@ import { useTheme } from "@/components/ThemeProvider";
 interface NavbarProps {
   onNavigate: (href: string) => void;
   onOpenResume: () => void;
-  liveCount: number;
 }
 
 const NAV_LINKS = [
@@ -17,7 +16,7 @@ const NAV_LINKS = [
   { label: "Contact", href: "#contact" },
 ] as const;
 
-export function Navbar({ onNavigate, onOpenResume, liveCount }: NavbarProps) {
+export function Navbar({ onNavigate, onOpenResume }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -138,7 +137,7 @@ export function Navbar({ onNavigate, onOpenResume, liveCount }: NavbarProps) {
               onClick={() => handleLink("#projects")}
               className="h-9 gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
             >
-              <span>{liveCount} Live</span>
+              <span>View Work</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
           </div>

@@ -34,11 +34,8 @@ gsap.registerPlugin(ScrollTrigger);
 type FilterMode = "All" | "Live Demos" | ProjectCategory;
 
 const FILTERS: { label: string; value: FilterMode }[] = [
-  { label: `All (${PROJECTS.length})`, value: "All" },
-  {
-    label: `Live Verified (${PROJECTS.filter((p) => p.isLive).length})`,
-    value: "Live Demos",
-  },
+  { label: "All", value: "All" },
+  { label: "Live Demos", value: "Live Demos" },
   { label: "AI Agents & Security", value: "AI Agents & Security" },
   { label: "DeFi & Protocols", value: "DeFi & Protocols" },
   { label: "Full-Stack & Infra", value: "Full-Stack & Infrastructure" },
@@ -256,7 +253,7 @@ export function ProjectsSection() {
                 Complete Working Index
               </p>
               <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                All {PROJECTS.length} Audited Builds
+                Selected Engineering Index
               </h3>
             </div>
 
