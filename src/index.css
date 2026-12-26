@@ -4,50 +4,49 @@
 
 @layer base {
   :root {
-    --background: 0 0% 99%;
-    --foreground: 240 10% 8%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 8%;
+    --background: 40 20% 98%;
+    --foreground: 240 10% 10%;
+    --card: 40 14% 96%;
+    --card-foreground: 240 10% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 8%;
-    --primary: 240 6% 10%;
+    --popover-foreground: 240 10% 10%;
+    --primary: 240 8% 12%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 240 5% 95%;
-    --secondary-foreground: 240 6% 14%;
-    --muted: 240 5% 95%;
-    --muted-foreground: 240 4% 42%;
-    --accent: 199 89% 42%;
+    --secondary: 240 6% 92%;
+    --secondary-foreground: 240 8% 16%;
+    --muted: 240 6% 92%;
+    --muted-foreground: 240 5% 42%;
+    --accent: 160 84% 34%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 55%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 6% 88%;
-    --input: 240 6% 86%;
-    --ring: 240 6% 10%;
-    --radius: 0.75rem;
+    --border: 240 6% 86%;
+    --input: 240 6% 85%;
+    --ring: 240 8% 12%;
+    --radius: 0.65rem;
   }
 
   .dark {
-    /* Stark Obsidian Editorial Palette — #09090B base, #111114 elevated, #FAFAFA type */
-    --background: 240 10% 4%;
-    --foreground: 0 0% 98%;
-    --card: 240 8% 7%;
-    --card-foreground: 0 0% 98%;
+    --background: 240 10% 5%;
+    --foreground: 0 0% 94%;
+    --card: 240 8% 8%;
+    --card-foreground: 0 0% 94%;
     --popover: 240 8% 8%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 10% 5%;
-    --secondary: 240 6% 12%;
-    --secondary-foreground: 240 5% 88%;
-    --muted: 240 6% 12%;
-    --muted-foreground: 240 5% 64%;
-    --accent: 199 89% 60%;
-    --accent-foreground: 240 10% 5%;
+    --popover-foreground: 0 0% 94%;
+    --primary: 0 0% 94%;
+    --primary-foreground: 240 10% 6%;
+    --secondary: 240 6% 13%;
+    --secondary-foreground: 0 0% 88%;
+    --muted: 240 6% 13%;
+    --muted-foreground: 240 5% 60%;
+    --accent: 160 72% 48%;
+    --accent-foreground: 240 10% 6%;
     --destructive: 0 72% 48%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 6% 15%;
+    --destructive-foreground: 0 0% 96%;
+    --border: 240 6% 16%;
     --input: 240 6% 18%;
-    --ring: 199 89% 60%;
-    --radius: 0.75rem;
+    --ring: 0 0% 82%;
+    --radius: 0.65rem;
   }
 }
 
@@ -91,43 +90,8 @@
 }
 
 @layer components {
-  .editorial-surface {
-    background: hsl(var(--card) / 0.76);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-  }
-
-  /* Subtle radial hover spotlight driven by --mx / --my CSS vars */
-  .spotlight-card {
-    position: relative;
-    overflow: hidden;
-  }
-
-  @media (hover: hover) {
-    .spotlight-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 250ms ease-out;
-      background: radial-gradient(
-        480px circle at var(--mx, 50%) var(--my, 50%),
-        hsl(var(--foreground) / 0.055),
-        transparent 60%
-      );
-    }
-
-    .spotlight-card:hover::before {
-      opacity: 1;
-    }
-  }
-
-  .bg-subtle-grid {
-    background-image:
-      linear-gradient(to right, hsl(var(--foreground) / 0.03) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(var(--foreground) / 0.03) 1px, transparent 1px);
-    background-size: 72px 72px;
+  .dotted-link {
+    @apply underline decoration-dotted underline-offset-4 decoration-muted-foreground/60 transition-colors duration-150 hover:text-foreground hover:decoration-foreground;
   }
 }
 
@@ -142,10 +106,6 @@
 ::-webkit-scrollbar-thumb {
   background: hsl(var(--border));
   border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.5);
 }
 
 @media (prefers-reduced-motion: reduce) {

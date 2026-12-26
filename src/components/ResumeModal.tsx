@@ -1,4 +1,4 @@
-import { Download, ExternalLink, Github, Mail, Phone } from "lucide-react";
+import { ArrowUpRight, Download, Github, Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,7 +15,7 @@ interface ResumeModalProps {
 }
 
 export function ResumeModal({ open, onOpenChange }: ResumeModalProps) {
-  const liveProjects = PROJECTS.filter((p) => p.isLive);
+  const liveProjects = PROJECTS.filter((p) => Boolean(p.liveUrl));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -72,7 +72,7 @@ export function ResumeModal({ open, onOpenChange }: ResumeModalProps) {
               Summary
             </h4>
             <p className="mt-1.5 leading-relaxed text-foreground/85">
-              {PROFILE.summary}
+              {PROFILE.bio}
             </p>
           </div>
 
@@ -89,7 +89,7 @@ export function ResumeModal({ open, onOpenChange }: ResumeModalProps) {
                   <div className="min-w-0 pr-2">
                     <p className="truncate font-semibold text-foreground">{p.title}</p>
                     <p className="truncate text-xs text-muted-foreground">
-                      {p.impactMetric} · {p.stack.slice(0, 3).join(", ")}
+                      {p.stack.slice(0, 3).join(", ")}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
@@ -98,10 +98,10 @@ export function ResumeModal({ open, onOpenChange }: ResumeModalProps) {
                         href={p.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`Open ${p.title} live demo`}
+                        aria-label={`Open ${p.title} live`}
                         className="rounded p-1.5 text-foreground hover:bg-secondary"
                       >
-                        <ExternalLink className="h-3.5 w-3.5" />
+                        <ArrowUpRight className="h-3.5 w-3.5" />
                       </a>
                     )}
                     <a
@@ -121,7 +121,7 @@ export function ResumeModal({ open, onOpenChange }: ResumeModalProps) {
 
           <div>
             <h4 className="mb-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">
-              Experience & Credentials
+              Experience & Education
             </h4>
             <div className="space-y-2.5">
               {EXPERIENCE_TIMELINE.map((item) => (
@@ -137,7 +137,9 @@ export function ResumeModal({ open, onOpenChange }: ResumeModalProps) {
                       {item.period}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground">{item.summary}</p>
+                  {item.summary && (
+                    <p className="mt-1 text-xs text-muted-foreground">{item.summary}</p>
+                  )}
                 </div>
               ))}
             </div>
@@ -150,7 +152,7 @@ export function ResumeModal({ open, onOpenChange }: ResumeModalProps) {
             <div className="space-y-1.5 text-xs text-muted-foreground">
               {SKILL_GROUPS.map((g) => (
                 <p key={g.id}>
-                  <span className="font-semibold text-foreground">{g.title}:</span>{" "}
+                  <span className="font-semibold text-foreground">{g.label}:</span>{" "}
                   {g.items.join(" · ")}
                 </p>
               ))}

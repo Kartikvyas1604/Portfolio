@@ -2,16 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { animate, stagger } from "animejs";
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  Code2,
-  ExternalLink,
-  Github,
-  Layers,
-  Search,
-  X,
-} from "lucide-react";
+import { ArrowUpRight, Search, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,25 +22,19 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
-type FilterMode = "All" | "Live Demos" | ProjectCategory;
+type FilterMode = "All" | "Live" | ProjectCategory;
 
 const FILTERS: { label: string; value: FilterMode }[] = [
-  { label: "All", value: "All" },
-  { label: "Live Demos", value: "Live Demos" },
-  { label: "AI Agents & Security", value: "AI Agents & Security" },
-  { label: "DeFi & Protocols", value: "DeFi & Protocols" },
-  { label: "Full-Stack & Infra", value: "Full-Stack & Infrastructure" },
+  { label: "all", value: "All" },
+  { label: "live demos", value: "Live" },
+  { label: "ai & security", value: "AI & Security" },
+  { label: "defi & protocols", value: "DeFi & Protocols" },
+  { label: "full-stack & mobile", value: "Full-Stack & Mobile" },
 ];
-
-function handleSpotlightMove(e: React.MouseEvent<HTMLElement>) {
-  const rect = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-  e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
-}
 
 export function ProjectsSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const ledgerRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<FilterMode>("All");
   const [query, setQuery] = useState("");
   const [selectedProject, setSelectedProject] =
@@ -66,8 +51,8 @@ export function ProjectsSection() {
       const matchesTab =
         filter === "All"
           ? true
-          : filter === "Live Demos"
-          ? p.isLive
+          : filter === "Live"
+          ? Boolean(p.liveUrl)
           : p.category === filter;
 
       if (!matchesTab) return false;
@@ -86,16 +71,16 @@ export function ProjectsSection() {
     if (prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        ".flagship-card",
-        { y: 28, opacity: 0 },
+        ".featured-proj-item",
+        { y: 16, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.65,
-          stagger: 0.08,
+          duration: 0.55,
+          stagger: 0.06,
           ease: "power3.out",
           scrollTrigger: {
-            trigger: ".flagship-grid",
+            trigger: sectionRef.current,
             start: "top 82%",
             once: true,
           },
@@ -107,15 +92,15 @@ export function ProjectsSection() {
   }, []);
 
   useEffect(() => {
-    if (!ledgerRef.current || prefersReducedMotion()) return;
-    const rows = ledgerRef.current.querySelectorAll(".ledger-row");
+    if (!listRef.current || prefersReducedMotion()) return;
+    const rows = listRef.current.querySelectorAll(".archive-row");
     if (!rows.length) return;
 
     const anim = animate(rows, {
       opacity: [0, 1],
-      translateY: [10, 0],
-      duration: 320,
-      delay: stagger(24),
+      translateY: [8, 0],
+      duration: 280,
+      delay: stagger(20),
       ease: "outCubic",
     });
 
@@ -128,166 +113,114 @@ export function ProjectsSection() {
     <section
       id="projects"
       ref={sectionRef}
-      className="relative z-10 py-24 sm:py-32"
+      className="relative z-10 py-14 sm:py-16"
     >
-      <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Editorial Section Heading */}
-        <div className="mb-14 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl space-y-3">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-              01 / Selected Flagships
-            </p>
-            <h2 className="font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-5xl">
-              Production Systems & Protocols
-            </h2>
-          </div>
-          <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Every system below is verified against its live deployment or repository test suite.
-          </p>
+      <div className="mx-auto max-w-[78ch] px-4 sm:px-6">
+        <hr className="mb-12 border-border/80" />
+
+        {/* Selected Work Highlights */}
+        <div className="mb-8 flex items-baseline justify-between gap-4">
+          <h2 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            selected work
+          </h2>
+          <span className="font-mono text-xs text-muted-foreground">
+            highlights · 2025–2026
+          </span>
         </div>
 
-        {/* Flagship 6 Editorial Panels */}
-        <div className="flagship-grid grid grid-cols-1 gap-5 md:grid-cols-2">
-          {featuredProjects.map((project, index) => (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {featuredProjects.map((project) => (
             <article
               key={project.id}
-              onMouseMove={handleSpotlightMove}
-              className="flagship-card spotlight-card editorial-surface group flex flex-col justify-between rounded-xl border border-border/80 p-7 transition-colors duration-200 hover:border-foreground/25"
+              className="featured-proj-item group flex flex-col justify-between rounded-xl border border-border/80 bg-card/50 p-5 transition-colors duration-150 hover:border-foreground/30 hover:bg-card/80"
             >
               <div>
-                {/* Index & Status Row */}
-                <div className="mb-6 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="text-border" aria-hidden="true">
-                      /
-                    </span>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {project.category}
-                    </span>
-                  </div>
-
-                  {project.isLive && (
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-400">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                      {project.impactMetric}
-                    </span>
-                  )}
-                </div>
-
-                {/* Title + Description */}
-                <h3 className="font-display text-2xl font-bold tracking-tight text-foreground">
-                  {project.title}
-                </h3>
-                <p className="mt-1.5 text-sm font-medium text-foreground/85">
-                  {project.tagline}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {project.summary}
-                </p>
-              </div>
-
-              {/* Footer: Clean Stack Line + Action Row */}
-              <div className="mt-8 space-y-4 border-t border-border/60 pt-5">
-                <p className="truncate font-mono text-[11px] text-muted-foreground">
-                  {project.stack.slice(0, 5).join(" · ")}
-                </p>
-
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    {project.isLive && project.liveUrl && (
-                      <Button
-                        size="sm"
-                        className="h-9 gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-                        asChild
-                      >
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {project.liveLabel || "Live"}
-                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </a>
-                      </Button>
-                    )}
-
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-9 gap-1.5 rounded-full border-border bg-background/50 px-3.5 text-xs"
-                      asChild
-                    >
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <Github className="h-3.5 w-3.5" aria-hidden="true" />
-                        GitHub
-                      </a>
-                    </Button>
-                  </div>
-
+                <div className="flex items-baseline justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => setSelectedProject(project)}
-                    className="inline-flex h-9 items-center gap-1 rounded-full px-3 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="text-left font-display text-lg font-semibold text-foreground dotted-link cursor-pointer"
                   >
-                    Architecture
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    {project.title}
                   </button>
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    {project.year}
+                  </span>
+                </div>
+
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  {project.tagline}
+                </p>
+              </div>
+
+              <div className="mt-5 flex items-center justify-between gap-2 border-t border-border/60 pt-3">
+                <span className="truncate font-mono text-[11px] text-muted-foreground">
+                  {project.stack.slice(0, 3).join(" · ")}
+                </span>
+
+                <div className="flex shrink-0 items-center gap-3 font-mono text-xs">
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-0.5 text-foreground dotted-link"
+                    >
+                      {project.liveLabel?.toLowerCase() || "live"}
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  )}
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground dotted-link"
+                  >
+                    code
+                  </a>
                 </div>
               </div>
             </article>
           ))}
         </div>
 
-        {/* Part B: Complete Verified Engineering Ledger */}
-        <div className="mt-24">
-          <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                Complete Working Index
-              </p>
-              <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                Selected Engineering Index
-              </h3>
-            </div>
+        {/* Full Project Archive */}
+        <div className="mt-16">
+          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h3 className="font-display text-lg font-semibold text-foreground">
+              more projects
+            </h3>
 
-            <div className="relative w-full lg:w-72">
+            <div className="relative w-full sm:w-60">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <Input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filter by stack or name..."
-                aria-label="Filter projects by stack or name"
-                className="h-10 rounded-full border-border bg-card/70 pl-9 pr-8 text-sm"
+                placeholder="filter by tech or name..."
+                aria-label="Filter projects"
+                className="h-8 rounded-md border-border bg-card/60 pl-8 pr-7 font-mono text-xs"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  aria-label="Clear filter"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-3 w-3" />
                 </button>
               )}
             </div>
           </div>
 
-          {/* Minimal Filter Tabs */}
           <div
             role="tablist"
-            aria-label="Filter engineering index"
-            className="mb-6 flex flex-wrap gap-2"
+            aria-label="Project categories"
+            className="mb-5 flex flex-wrap gap-x-4 gap-y-2 font-mono text-xs"
           >
             {FILTERS.map((item) => {
               const active = filter === item.value;
@@ -298,10 +231,10 @@ export function ProjectsSection() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setFilter(item.value)}
-                  className={`h-9 rounded-full border px-4 font-mono text-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`cursor-pointer pb-1 transition-colors ${
                     active
-                      ? "border-foreground bg-foreground text-background font-medium"
-                      : "border-border bg-transparent text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+                      ? "border-b border-foreground font-medium text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {item.label}
@@ -310,118 +243,68 @@ export function ProjectsSection() {
             })}
           </div>
 
-          {/* Precision Ledger Table */}
           {filteredProjects.length === 0 ? (
-            <div className="rounded-xl border border-border bg-card/50 p-12 text-center">
-              <Code2
-                className="mx-auto mb-3 h-7 w-7 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <p className="font-display text-base font-semibold text-foreground">
-                No matching builds
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Reset filters to view all {PROJECTS.length} verified repositories.
-              </p>
-              <Button
+            <div className="rounded-lg border border-border/70 p-8 text-center text-sm text-muted-foreground">
+              No projects match &ldquo;{query}&rdquo;.{" "}
+              <button
                 type="button"
-                variant="outline"
-                size="sm"
-                className="mt-4 rounded-full"
                 onClick={() => {
                   setFilter("All");
                   setQuery("");
                 }}
+                className="text-foreground dotted-link cursor-pointer"
               >
                 Reset
-              </Button>
+              </button>
             </div>
           ) : (
-            <div
-              ref={ledgerRef}
-              className="divide-y divide-border/70 overflow-hidden rounded-xl border border-border/80 bg-card/55 backdrop-blur-md"
-            >
+            <div ref={listRef} className="divide-y divide-border/60 border-y border-border/60">
               {filteredProjects.map((project) => (
                 <div
                   key={project.id}
-                  className="ledger-row flex flex-col gap-4 px-5 py-4 transition-colors duration-150 hover:bg-secondary/35 sm:flex-row sm:items-center sm:justify-between"
+                  className="archive-row flex flex-col gap-2 py-3.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
                 >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                       <button
                         type="button"
                         onClick={() => setSelectedProject(project)}
-                        className="font-display text-base font-semibold text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                        className="font-medium text-foreground dotted-link cursor-pointer"
                       >
                         {project.title}
                       </button>
-
-                      {project.isLive ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-400">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                          LIVE
-                        </span>
-                      ) : (
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                          {project.updatedAt}
-                        </span>
-                      )}
-
-                      <span className="font-mono text-[11px] text-muted-foreground">
-                        {project.impactMetric}
+                      <span className="text-sm text-muted-foreground">
+                        {project.tagline}
                       </span>
                     </div>
-
-                    <p className="truncate text-sm text-muted-foreground">
-                      {project.tagline}
-                    </p>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className="hidden max-w-[220px] truncate font-mono text-[11px] text-muted-foreground lg:inline">
-                      {project.stack.slice(0, 3).join(" · ")}
-                    </span>
-
-                    {project.isLive && project.liveUrl && (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="h-8 gap-1 rounded-full px-3 font-mono text-[11px]"
-                        asChild
-                      >
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Live
-                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                        </a>
-                      </Button>
-                    )}
-
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 rounded-full"
-                      asChild
-                    >
+                  <div className="flex shrink-0 items-center gap-3.5 font-mono text-xs">
+                    {project.liveUrl && (
                       <a
-                        href={project.githubUrl}
+                        href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`${project.title} source on GitHub`}
+                        className="inline-flex items-center gap-0.5 text-foreground dotted-link"
                       >
-                        <Github className="h-4 w-4" aria-hidden="true" />
+                        {project.liveLabel?.toLowerCase() || "live"}
+                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                       </a>
-                    </Button>
-
+                    )}
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-muted-foreground dotted-link"
+                    >
+                      github
+                    </a>
                     <button
                       type="button"
                       onClick={() => setSelectedProject(project)}
-                      className="inline-flex h-8 items-center rounded-full border border-border px-3 font-mono text-[11px] text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="text-muted-foreground dotted-link cursor-pointer"
                     >
-                      Specs
+                      notes
                     </button>
                   </div>
                 </div>
@@ -431,93 +314,75 @@ export function ProjectsSection() {
         </div>
       </div>
 
-      {/* Architecture Dossier Modal */}
+      {/* Project Notes Modal */}
       <Dialog
         open={Boolean(selectedProject)}
         onOpenChange={(open) => {
           if (!open) setSelectedProject(null);
         }}
       >
-        <DialogContent className="max-w-2xl border-border bg-card text-foreground">
+        <DialogContent className="max-w-xl border-border bg-card text-foreground">
           {selectedProject && (
             <>
               <DialogHeader>
-                <div className="flex flex-wrap items-center gap-2 pb-1">
-                  {selectedProject.isLive ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-400">
-                      <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                      {selectedProject.verificationNote}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">
-                      <Layers className="h-3 w-3" aria-hidden="true" />
-                      {selectedProject.verificationNote}
-                    </span>
-                  )}
+                <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+                  <span>{selectedProject.category.toLowerCase()}</span>
+                  <span>·</span>
+                  <span>{selectedProject.year}</span>
                 </div>
                 <DialogTitle className="font-display text-2xl font-bold">
                   {selectedProject.title}
                 </DialogTitle>
-                <DialogDescription className="text-base text-foreground/85">
+                <DialogDescription className="text-sm text-foreground/85">
                   {selectedProject.tagline}
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="space-y-5 pt-2">
-                <p className="text-sm leading-relaxed text-muted-foreground">
+              <div className="space-y-4 pt-1 text-sm">
+                <p className="leading-relaxed text-muted-foreground">
                   {selectedProject.summary}
                 </p>
 
-                <div className="rounded-lg border border-border bg-background/60 p-4">
-                  <h4 className="mb-2.5 font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                    Verified Architecture & Highlights
-                  </h4>
-                  <ul className="space-y-2 text-sm text-foreground/90">
-                    {selectedProject.highlights.map((item, i) => (
-                      <li key={i} className="flex items-start gap-2.5">
-                        <span
-                          className="mt-2 h-1 w-1 shrink-0 rounded-full bg-foreground"
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
+                {selectedProject.highlights.length > 0 && (
+                  <ul className="space-y-1.5 rounded-lg border border-border bg-background/60 p-4 text-foreground/90">
+                    {selectedProject.highlights.map((h, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <span className="font-mono text-muted-foreground">-</span>
+                        <span>{h}</span>
                       </li>
                     ))}
                   </ul>
-                </div>
+                )}
 
-                <div>
-                  <h4 className="mb-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                    Stack
-                  </h4>
-                  <div className="flex flex-wrap gap-1.5">
-                    {selectedProject.stack.map((tech) => (
-                      <Badge
-                        key={tech}
-                        variant="secondary"
-                        className="font-mono text-xs font-normal"
-                      >
-                        {tech}
-                      </Badge>
-                    ))}
-                  </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedProject.stack.map((tech) => (
+                    <Badge
+                      key={tech}
+                      variant="secondary"
+                      className="font-mono text-[11px] font-normal"
+                    >
+                      {tech}
+                    </Badge>
+                  ))}
                 </div>
 
                 <div className="flex flex-wrap gap-3 border-t border-border pt-4">
-                  {selectedProject.isLive && selectedProject.liveUrl && (
-                    <Button className="gap-2 rounded-full" asChild>
+                  {selectedProject.liveUrl && (
+                    <Button size="sm" className="gap-1.5 rounded-full" asChild>
                       <a
                         href={selectedProject.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        Open Live Deployment
-                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                        Open {selectedProject.liveLabel || "Live"}
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     </Button>
                   )}
                   <Button
                     variant="outline"
-                    className="gap-2 rounded-full"
+                    size="sm"
+                    className="gap-1.5 rounded-full"
                     asChild
                   >
                     <a
@@ -525,8 +390,8 @@ export function ProjectsSection() {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      <Github className="h-4 w-4" aria-hidden="true" />
-                      View Source
+                      GitHub Repository
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   </Button>
                 </div>

@@ -1,17 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import { animate } from "animejs";
-import {
-  ArrowRight,
-  Download,
-  FileText,
-  Github,
-  Linkedin,
-  Mail,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { animate, svg } from "animejs";
+import { ArrowDownRight } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { prefersReducedMotion } from "@/lib/motion";
+import { ThreeBanner } from "@/components/ThreeBanner";
+import { useTheme } from "@/components/ThemeProvider";
 import portraitImg from "@/assets/real.jpg";
 
 interface HeroSectionProps {
@@ -26,54 +20,41 @@ export function HeroSection({
   onOpenResume,
 }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement>(null);
-  const [statNumbers, setStatNumbers] = useState<number[]>(
-    PROFILE.stats.map(() => 0)
-  );
+  const { theme, setTheme } = useTheme();
+  const isDark =
+    theme === "dark" ||
+    (theme === "system" &&
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches);
 
   useEffect(() => {
-    if (!ready) return;
-
-    if (prefersReducedMotion()) {
-      setStatNumbers(PROFILE.stats.map((s) => s.value));
-      return;
-    }
+    if (!ready || prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        ".hero-reveal",
-        { y: 28, opacity: 0 },
+        ".hero-line",
+        { y: 18, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.72,
-          stagger: 0.08,
+          duration: 0.6,
+          stagger: 0.07,
           ease: "power3.out",
         }
       );
     }, heroRef);
 
-    const cleanups: (() => void)[] = [];
-    PROFILE.stats.forEach((stat, idx) => {
-      const proxy = { val: 0 };
-      const anim = animate(proxy, {
-        val: stat.value,
-        duration: 900,
-        delay: 180 + idx * 70,
-        ease: "outExpo",
-        onUpdate: () => {
-          setStatNumbers((prev) => {
-            const next = [...prev];
-            next[idx] = Math.round(proxy.val);
-            return next;
-          });
-        },
-      });
-      cleanups.push(() => anim.revert());
+    const drawables = svg.createDrawable(".name-underline");
+    const underlineAnim = animate(drawables, {
+      draw: ["0 0", "0 1"],
+      duration: 750,
+      delay: 320,
+      ease: "outExpo",
     });
 
     return () => {
       ctx.revert();
-      cleanups.forEach((fn) => fn());
+      underlineAnim.revert();
     };
   }, [ready]);
 
@@ -81,137 +62,139 @@ export function HeroSection({
     <section
       id="top"
       ref={heroRef}
-      className="relative z-10 flex min-h-screen flex-col justify-between pt-28 pb-12 sm:pt-36 sm:pb-16"
+      className="relative z-10 pt-10 pb-12 sm:pt-14"
     >
-      <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="max-w-3xl space-y-8">
-          {/* Minimal Identity Eyebrow */}
-          <div className="hero-reveal flex flex-wrap items-center gap-3.5">
-            <img
-              src={portraitImg}
-              alt="Kartik Vyas"
-              width={44}
-              height={44}
-              className="h-11 w-11 rounded-full border border-border object-cover"
-            />
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-mono text-xs font-medium tracking-wide text-foreground">
-                {PROFILE.role}
-              </span>
-              <span className="text-border" aria-hidden="true">
-                /
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
-                <span className="relative flex h-2 w-2" aria-hidden="true">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                </span>
-                {PROFILE.availability}
-              </span>
-            </div>
-          </div>
+      <div className="mx-auto max-w-[78ch] px-4 sm:px-6">
+        {/* Interactive Three.js Shader Banner */}
+        <ThreeBanner isDark={isDark} />
 
-          {/* Monumental Editorial Display Typography */}
-          <div className="hero-reveal space-y-4">
-            <h1 className="font-display text-5xl font-bold leading-[1.02] tracking-[-0.035em] text-foreground sm:text-7xl lg:text-[5.25rem]">
-              Kartik Vyas.
+        {/* Subtle Utility Bar Under Banner */}
+        <div className="mt-2.5 flex items-center justify-end gap-3 text-xs font-mono text-muted-foreground">
+          <button
+            type="button"
+            onClick={onOpenResume}
+            className="dotted-link cursor-pointer"
+          >
+            résumé
+          </button>
+          <span aria-hidden="true">·</span>
+          <span>
+            (
+            <button
+              type="button"
+              onClick={() => setTheme(isDark ? "light" : "dark")}
+              className="mx-1 dotted-link cursor-pointer"
+            >
+              {isDark ? "light mode" : "dark mode"}
+            </button>
+            )
+          </span>
+        </div>
+
+        {/* Overlapping Portrait */}
+        <div className="hero-line -mt-10 ml-2 w-fit sm:-mt-12">
+          <img
+            src={portraitImg}
+            alt="Kartik Vyas"
+            width={80}
+            height={80}
+            className="h-20 w-20 rounded-xl border border-border object-cover ring-4 ring-background"
+          />
+        </div>
+
+        {/* Intro Copy */}
+        <div className="mt-7 space-y-6">
+          <div className="hero-line">
+            <h1 className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+              hey, i&apos;m{" "}
+              <span className="relative inline-block font-bold">
+                Kartik Vyas
+                <svg
+                  viewBox="0 0 180 10"
+                  className="pointer-events-none absolute -bottom-1 left-0 h-2.5 w-full text-emerald-500/80"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M2 6.5 C48 2, 128 2, 178 6"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    className="name-underline"
+                  />
+                </svg>
+              </span>
             </h1>
-            <p className="font-display text-2xl font-medium leading-[1.2] tracking-[-0.02em] text-muted-foreground sm:text-4xl">
-              {PROFILE.headline}
+            <p className="mt-2 font-mono text-xs text-muted-foreground sm:text-sm">
+              {PROFILE.role.toLowerCase()} · {PROFILE.location.toLowerCase()} ·{" "}
+              <span className="text-emerald-500">{PROFILE.availability.toLowerCase()}</span>
             </p>
           </div>
 
-          {/* Concise Executive Summary */}
-          <p className="hero-reveal max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {PROFILE.summary}
+          <p className="hero-line text-base leading-relaxed text-foreground/85">
+            {PROFILE.bio}
           </p>
 
-          {/* High-Contrast CTA Pair */}
-          <div className="hero-reveal flex flex-wrap items-center gap-3 pt-1">
-            <Button
-              type="button"
-              size="lg"
-              onClick={() => onNavigate("#projects")}
-              className="h-12 gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-            >
-              View Working Projects
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              onClick={onOpenResume}
-              className="h-12 gap-2 rounded-full border-border bg-background/60 px-6 text-sm font-medium backdrop-blur-md hover:bg-secondary/60"
-            >
-              <FileText className="h-4 w-4" aria-hidden="true" />
-              Recruiter Brief
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="lg"
-              className="h-12 gap-2 rounded-full px-4 text-sm text-muted-foreground hover:text-foreground"
-              asChild
-            >
-              <a
-                href={PROFILE.resumeDownloadUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                Resume PDF
-              </a>
-            </Button>
+          {/* TL;DR Block */}
+          <div className="hero-line space-y-2.5">
+            <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+              tl;dr:
+            </p>
+            <ul className="space-y-1.5 text-sm leading-relaxed text-foreground/85 sm:text-base">
+              {PROFILE.tldr.map((line, i) => (
+                <li key={i} className="flex items-start gap-2.5">
+                  <span className="font-mono text-muted-foreground select-none">
+                    -
+                  </span>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Minimal Social Links */}
-          <div className="hero-reveal flex flex-wrap items-center gap-6 pt-2 text-xs font-mono text-muted-foreground">
+          {/* Direct Links Row */}
+          <div className="hero-line flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-sm font-mono">
+            <a
+              href="#projects"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate("#projects");
+              }}
+              className="inline-flex items-center gap-1 font-medium text-foreground dotted-link"
+            >
+              selected work
+              <ArrowDownRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            <button
+              type="button"
+              onClick={onOpenResume}
+              className="text-muted-foreground dotted-link cursor-pointer"
+            >
+              résumé brief
+            </button>
             <a
               href={PROFILE.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
+              className="text-muted-foreground dotted-link"
             >
-              <Github className="h-3.5 w-3.5" aria-hidden="true" />
-              github.com/Kartikvyas1604
+              github
             </a>
             <a
               href={PROFILE.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
+              className="text-muted-foreground dotted-link"
             >
-              <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />
-              LinkedIn
+              linkedin
             </a>
             <a
               href={`mailto:${PROFILE.email}`}
-              className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
+              className="text-muted-foreground dotted-link"
             >
-              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
               {PROFILE.email}
             </a>
           </div>
-        </div>
-      </div>
-
-      {/* Architectural Bottom Telemetry Strip */}
-      <div className="container mx-auto mt-16 max-w-6xl px-4 sm:px-6">
-        <div className="hero-reveal grid grid-cols-2 divide-y divide-border/70 border-y border-border/70 bg-background/45 backdrop-blur-md sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-          {PROFILE.stats.map((stat, idx) => (
-            <div key={stat.label} className="px-4 py-5 sm:px-6">
-              <div className="font-display text-2xl font-bold tabular-nums text-foreground sm:text-3xl">
-                {"prefix" in stat ? stat.prefix : ""}
-                {statNumbers[idx]}
-                <span className="text-muted-foreground">{stat.suffix}</span>
-              </div>
-              <div className="mt-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                {stat.label}
-              </div>
-            </div>
-          ))}
         </div>
       </div>
     </section>

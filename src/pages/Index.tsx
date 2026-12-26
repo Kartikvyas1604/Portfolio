@@ -5,9 +5,8 @@ import { ThreeStage } from "@/components/ThreeStage";
 import { Navbar } from "@/components/Navbar";
 import { HeroSection } from "@/components/HeroSection";
 import { ProjectsSection } from "@/components/ProjectsSection";
-import { ArchitectureSection } from "@/components/ArchitectureSection";
-import { TechStackSection } from "@/components/TechStackSection";
 import { ExperienceSection } from "@/components/ExperienceSection";
+import { TechStackSection } from "@/components/TechStackSection";
 import { ContactSection } from "@/components/ContactSection";
 import { FooterSection } from "@/components/FooterSection";
 import { ResumeModal } from "@/components/ResumeModal";
@@ -25,12 +24,7 @@ const Index = () => {
       <ThreeStage />
 
       <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[1] bg-subtle-grid opacity-35 dark:opacity-40"
-      />
-
-      <div
-        className={`relative min-h-screen text-foreground transition-opacity duration-500 ${
+        className={`relative min-h-screen text-foreground transition-opacity duration-300 ${
           isLoaded ? "opacity-100" : "opacity-0"
         }`}
       >
@@ -46,13 +40,15 @@ const Index = () => {
             onOpenResume={() => setResumeOpen(true)}
           />
           <ProjectsSection />
-          <ArchitectureSection />
-          <TechStackSection />
           <ExperienceSection />
+          <TechStackSection />
           <ContactSection />
         </main>
 
-        <FooterSection onNavigate={scrollTo} />
+        <FooterSection
+          onNavigate={scrollTo}
+          onOpenResume={() => setResumeOpen(true)}
+        />
       </div>
 
       <ResumeModal open={resumeOpen} onOpenChange={setResumeOpen} />

@@ -1,65 +1,82 @@
-import { ArrowUp, Github, Linkedin, Mail } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { PROFILE } from "@/data/portfolio";
 
 interface FooterSectionProps {
   onNavigate: (href: string) => void;
+  onOpenResume: () => void;
 }
 
-export function FooterSection({ onNavigate }: FooterSectionProps) {
+export function FooterSection({ onNavigate, onOpenResume }: FooterSectionProps) {
   return (
-    <footer className="relative z-10 border-t border-border/70 bg-card/30 py-10 backdrop-blur-sm">
-      <div className="container mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6">
-        <div className="flex flex-col items-center gap-1 sm:items-start">
-          <div className="flex items-center gap-2">
-            <span className="font-display text-sm font-semibold text-foreground">
-              {PROFILE.name}
-            </span>
-            <span className="font-mono text-xs text-muted-foreground">
-              {PROFILE.handle}
-            </span>
-          </div>
-          <p className="font-mono text-[11px] text-muted-foreground">
-            Three.js · GSAP · Lenis · Anime.js
-          </p>
-        </div>
+    <footer className="relative z-10 pb-16 pt-6">
+      <div className="mx-auto max-w-[78ch] px-4 sm:px-6">
+        <hr className="mb-8 border-foreground/25" />
 
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="h-9 w-9" asChild>
-            <a
-              href={PROFILE.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-            >
-              <Github className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </Button>
-          <Button variant="ghost" size="icon" className="h-9 w-9" asChild>
-            <a
-              href={PROFILE.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-            >
-              <Linkedin className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </Button>
-          <Button variant="ghost" size="icon" className="h-9 w-9" asChild>
-            <a href={`mailto:${PROFILE.email}`} aria-label="Email">
-              <Mail className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => onNavigate("#top")}
-            className="ml-2 h-9 gap-1.5 rounded-full font-mono text-xs"
+        <nav
+          aria-label="Footer navigation"
+          className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground"
+        >
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate("#top");
+            }}
+            className="hover:text-foreground hover:underline underline-offset-4"
           >
-            Top
-            <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
-          </Button>
+            home
+          </a>
+          <a
+            href="#projects"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate("#projects");
+            }}
+            className="hover:text-foreground hover:underline underline-offset-4"
+          >
+            work
+          </a>
+          <a
+            href="#experience"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate("#experience");
+            }}
+            className="hover:text-foreground hover:underline underline-offset-4"
+          >
+            experience
+          </a>
+          <a
+            href="#stack"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate("#stack");
+            }}
+            className="hover:text-foreground hover:underline underline-offset-4"
+          >
+            stack
+          </a>
+          <button
+            type="button"
+            onClick={onOpenResume}
+            className="hover:text-foreground hover:underline underline-offset-4 cursor-pointer"
+          >
+            résumé
+          </button>
+          <a
+            href="#contact"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate("#contact");
+            }}
+            className="hover:text-foreground hover:underline underline-offset-4"
+          >
+            contact
+          </a>
+        </nav>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-muted-foreground">
+          <span>{PROFILE.location.toLowerCase()}</span>
+          <span>{PROFILE.name.toLowerCase()}</span>
         </div>
       </div>
     </footer>
